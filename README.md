@@ -107,3 +107,7 @@ python3 -m unittest -v        # 53 tests
 ## License
 
 MIT (c) TPOALOS
+
+---
+
+**More tools by [TPOALOS](https://github.com/TPOALOS):** [riskmetrics](https://github.com/TPOALOS/riskmetrics) · [riskmetrics](https://github.com/TPOALOS/riskmetrics) · [all 51 tools](https://tpoalos.github.io)
