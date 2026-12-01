@@ -49,7 +49,7 @@ backtestlint: 8 finding(s)
 | `BL011` future-return | MEDIUM | `pct_change(-n)`, `diff(-n)` |
 | `BL012` last-row-in-loop | HIGH | `iloc[-1]` / `[-1]` inside a loop over the same data |
 | `BL013` full-sample-rank | LOW | `qcut`, `rank(pct=True)` over the whole sample |
-| `BL014` overlapping-cv | MEDIUM | plain `KFold` / `GroupKFold` on ordered data |
+| `BL014` overlapping-cv | MEDIUM | plain `KFold` / `GroupKFold` on ordered data, and `cross_val_score` / `GridSearchCV` with `cv=5` or no `cv` (both mean plain K-fold) |
 
 `python3 -m backtestlint rules` lists them and `python3 -m backtestlint explain BL001` explains why a rule exists and how to fix it.
 

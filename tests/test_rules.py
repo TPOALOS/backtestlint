@@ -97,6 +97,19 @@ class SplitTests(RuleCase):
         self.assertFlags("cv = GroupKFold(n_splits=3)", "BL014")
         self.assertClean("cv = TimeSeriesSplit(n_splits=5)", "BL014")
 
+    def test_implicit_kfold_in_sklearn_helpers(self):
+        self.assertFlags("scores = cross_val_score(model, X, y, cv=5)", "BL014")
+        self.assertFlags("scores = cross_val_score(model, X, y)", "BL014")
+        self.assertFlags("gs = GridSearchCV(model, grid, cv=3)", "BL014")
+        self.assertFlags("rs = model_selection.RandomizedSearchCV(model, dist, cv=None)", "BL014")
+        self.assertFlags("p = cross_val_predict(model, X, y, cv=10)", "BL014")
+
+    def test_explicit_splitter_in_sklearn_helpers_is_fine(self):
+        self.assertClean("scores = cross_val_score(model, X, y, cv=TimeSeriesSplit(5))", "BL014")
+        self.assertClean("gs = GridSearchCV(model, grid, cv=tscv)", "BL014")
+        self.assertClean("gs = GridSearchCV(model, grid, cv=[(train_idx, test_idx)])", "BL014")
+        self.assertClean("gs = GridSearchCV(model, grid, cv=True)", "BL014")
+
     def test_fit_before_split(self):
         code = "scaler = StandardScaler()\nXs = scaler.fit_transform(X)\nX_tr, X_te = train_test_split(Xs, y, shuffle=False)"
         self.assertFlags(code, "BL006")

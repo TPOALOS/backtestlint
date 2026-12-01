@@ -10,6 +10,9 @@ STAT_METHODS = {"mean", "std", "max", "min", "median", "quantile", "var"}
 SIGNAL_WORDS = ("sig", "position", "pos", "weight", "side", "target", "holding", "exposure")
 RETURN_WORDS = ("ret", "return", "pnl", "pct")
 FIT_OBJECT_WORDS = ("scaler", "normalizer", "pca", "imputer", "encoder", "transformer", "standardizer")
+# scikit-learn helpers whose cv= defaults to (or accepts an integer for) plain K-fold
+CV_HELPERS = {"cross_val_score", "cross_validate", "cross_val_predict", "GridSearchCV", "RandomizedSearchCV",
+              "HalvingGridSearchCV", "HalvingRandomSearchCV", "learning_curve", "validation_curve", "permutation_test_score"}
 SPLIT_FUNCS = {"train_test_split"}
 IGNORE_RE = re.compile(r"#\s*backtestlint:\s*ignore(?:\[([A-Za-z0-9_, ]+)\])?")
 IGNORE_FILE_RE = re.compile(r"^\s*#\s*backtestlint:\s*ignore-file", re.M)
@@ -226,6 +229,12 @@ class Visitor(ast.NodeVisitor):
             s = kwarg(node, "shuffle")
             if not (isinstance(s, ast.Constant) and s.value is False):
                 self.add("BL005", node, "train_test_split shuffles by default" if s is None else "train_test_split(shuffle=True)", "HIGH" if s is None else "HIGH")
+        elif m in CV_HELPERS:
+            cv = kwarg(node, "cv")
+            if cv is None or (isinstance(cv, ast.Constant) and cv.value is None):
+                self.add("BL014", node, "%s() without cv= uses plain 5-fold K-fold" % m, "LOW")
+            elif isinstance(cv, ast.Constant) and isinstance(cv.value, int) and not isinstance(cv.value, bool):
+                self.add("BL014", node, "%s(cv=%d) uses plain K-fold, which trains on later folds" % (m, cv.value), "LOW")
         elif m in ("KFold", "StratifiedKFold", "ShuffleSplit", "StratifiedShuffleSplit", "GroupKFold"):
             sh = kwarg(node, "shuffle")
             shuffled = m.endswith("ShuffleSplit") or (isinstance(sh, ast.Constant) and sh.value is True)
