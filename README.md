@@ -110,4 +110,4 @@ MIT (c) TPOALOS
 
 ---
 
-**More tools by [TPOALOS](https://github.com/TPOALOS):** [riskmetrics](https://github.com/TPOALOS/riskmetrics) · [riskmetrics](https://github.com/TPOALOS/riskmetrics) · [all 51 tools](https://tpoalos.github.io)
+**More tools by [TPOALOS](https://github.com/TPOALOS):** [hostguard](https://github.com/TPOALOS/hostguard) · [detectlite](https://github.com/TPOALOS/detectlite) · [riskmetrics](https://github.com/TPOALOS/riskmetrics) · [edgelab](https://github.com/TPOALOS/edgelab) · [toolbox](https://github.com/TPOALOS/toolbox)
