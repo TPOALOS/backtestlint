@@ -159,7 +159,7 @@ class InfoCommandTests(CliBase):
 
     def test_module_entry_point(self):
         r = subprocess.run([sys.executable, "-m", "backtestlint", "--version"], cwd=ROOT, capture_output=True, text=True)
-        self.assertIn("1.0.0", r.stdout + r.stderr)
+        self.assertIn("1.1.0", r.stdout + r.stderr)
 
 
 class SelfLintTests(unittest.TestCase):

@@ -1,0 +1,45 @@
+name: backtestlint
+description: Find look-ahead bias and data leakage in Python backtests and Jupyter notebooks
+author: TPOALOS
+branding:
+  icon: alert-triangle
+  color: orange
+
+inputs:
+  paths:
+    description: Files or folders to check, separated by spaces
+    default: "."
+  min-severity:
+    description: Lowest severity to report (HIGH, MEDIUM or LOW)
+    default: LOW
+  min-confidence:
+    description: Lowest confidence to report (HIGH, MEDIUM or LOW)
+    default: LOW
+  sarif:
+    description: Also write a SARIF report to this path (for GitHub code scanning); empty to skip
+    default: ""
+  fail-on-findings:
+    description: Fail the step when something is found ("true" or "false")
+    default: "true"
+
+runs:
+  using: composite
+  steps:
+    - name: backtestlint
+      shell: bash
+      env:
+        PYTHONPATH: ${{ github.action_path }}
+        BTL_PATHS: ${{ inputs.paths }}
+        BTL_SEVERITY: ${{ inputs.min-severity }}
+        BTL_CONFIDENCE: ${{ inputs.min-confidence }}
+        BTL_SARIF: ${{ inputs.sarif }}
+        BTL_FAIL: ${{ inputs.fail-on-findings }}
+      run: |
+        set -f
+        read -r -a paths <<< "$BTL_PATHS"
+        args=(--min-severity "$BTL_SEVERITY" --min-confidence "$BTL_CONFIDENCE")
+        if [ -n "$BTL_SARIF" ]; then
+          python3 -m backtestlint check --format sarif --exit-zero "${args[@]}" -- "${paths[@]}" > "$BTL_SARIF"
+        fi
+        if [ "$BTL_FAIL" != "true" ]; then args+=(--exit-zero); fi
+        python3 -m backtestlint check --color never "${args[@]}" -- "${paths[@]}"

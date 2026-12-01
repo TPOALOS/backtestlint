@@ -5,6 +5,8 @@
 ![python](https://img.shields.io/badge/python-3.9%2B-blue)
 ![dependencies](https://img.shields.io/badge/dependencies-none-brightgreen)
 
+<p align="center"><img src="https://raw.githubusercontent.com/TPOALOS/backtestlint/main/assets/demo.svg" alt="backtestlint finding look-ahead bias in a backtest" width="100%"></p>
+
 **A linter for look-ahead bias and data leakage in Python backtests.** It reads your code (it never runs it) and flags the
 patterns that quietly let a backtest see the future: `shift(-1)`, centered rolling windows, shuffled train/test splits,
 scalers fitted before the split, whole-sample z-scores, backward fills and more. A strategy that "works" because of one of these
@@ -86,6 +88,41 @@ and put `# backtestlint: ignore-file` on a line of its own to skip a whole file.
 ```yaml
 - run: python -m backtestlint src --min-severity MEDIUM
 ```
+
+## Use it in pre-commit or CI
+
+**pre-commit** (checks the Python files and notebooks you are about to commit):
+
+```yaml
+# .pre-commit-config.yaml
+repos:
+  - repo: https://github.com/TPOALOS/backtestlint
+    rev: v1.1.0
+    hooks:
+      - id: backtestlint
+        args: [--min-severity, MEDIUM]
+```
+
+**GitHub Actions** (fails the job on findings; the SARIF file shows them inline on pull requests):
+
+```yaml
+permissions:
+  contents: read
+  security-events: write          # only needed for the SARIF upload
+steps:
+  - uses: actions/checkout@v4
+  - uses: TPOALOS/backtestlint@v1.1.0
+    with:
+      paths: strategies/ notebooks/
+      min-severity: MEDIUM
+      sarif: backtestlint.sarif
+  - uses: github/codeql-action/upload-sarif@v3
+    if: always()
+    with:
+      sarif_file: backtestlint.sarif
+```
+
+Pin the action to a commit SHA if your organisation requires it.
 
 ## Honest limitations
 

@@ -1,0 +1,6 @@
+- id: backtestlint
+  name: backtestlint
+  description: Find look-ahead bias and data leakage in Python backtests and notebooks
+  entry: backtestlint check
+  language: python
+  types_or: [python, jupyter]

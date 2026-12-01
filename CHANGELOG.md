@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.1.0
+
+- Use it as a [pre-commit](https://pre-commit.com) hook (`.pre-commit-hooks.yaml`) or as a GitHub Action (`action.yml`), with optional SARIF output for code scanning.
+- Published to PyPI.
+- Packaging: SPDX licence metadata (`license = "MIT"`), which setuptools will require from February 2027.
+
 ## 1.0.0
 
 First release.
