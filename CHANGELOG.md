@@ -2,6 +2,7 @@
 
 ## 1.1.0
 
+- New rule BL015 (two-sided-filter): zero-phase and centred smoothers (`filtfilt`, `sosfiltfilt`, `savgol_filter`, the Hodrick-Prescott filter, LOWESS, `scipy.ndimage` filters, `np.convolve(mode="same")`) make every smoothed value depend on later data.
 - BL014 also catches the implicit K-fold in `cross_val_score`, `cross_validate`, `cross_val_predict`, `GridSearchCV`, `RandomizedSearchCV` and friends when `cv` is an integer or left out.
 - Use it as a [pre-commit](https://pre-commit.com) hook (`.pre-commit-hooks.yaml`) or as a GitHub Action (`action.yml`), with optional SARIF output for code scanning.
 - Published to PyPI.

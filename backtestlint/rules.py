@@ -52,4 +52,10 @@ RULES = {r.id: r for r in [
     Rule("BL014", "overlapping-cv", "MEDIUM", "plain K-fold on ordered data",
          "K-fold trains on later folds and tests on earlier ones; overlapping labels leak across folds.",
          "Use TimeSeriesSplit or purged/embargoed splits."),
+    Rule("BL015", "two-sided-filter", "HIGH", "zero-phase or centred smoother (filtfilt, savgol_filter, hpfilter, ...) uses later data",
+         "filtfilt runs the filter forwards and then backwards; Savitzky-Golay, LOWESS, Gaussian and median filters and the "
+         "Hodrick-Prescott filter fit a window around each point. Every smoothed value therefore depends on observations "
+         "that come after it, and the end of the series changes as new data arrives.",
+         "Use a causal filter (scipy.signal.lfilter / sosfilt, an EWMA, a trailing rolling window), or recompute the "
+         "two-sided filter on an expanding window and keep only its last value at each step."),
 ]}

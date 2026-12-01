@@ -10,6 +10,11 @@ STAT_METHODS = {"mean", "std", "max", "min", "median", "quantile", "var"}
 SIGNAL_WORDS = ("sig", "position", "pos", "weight", "side", "target", "holding", "exposure")
 RETURN_WORDS = ("ret", "return", "pnl", "pct")
 FIT_OBJECT_WORDS = ("scaler", "normalizer", "pca", "imputer", "encoder", "transformer", "standardizer")
+# smoothers that look both ways by design, with the confidence that they leak when applied to a price series
+TWO_SIDED_FILTERS = {"filtfilt": "HIGH", "sosfiltfilt": "HIGH", "savgol_filter": "HIGH", "hpfilter": "HIGH",
+                     "lowess": "MEDIUM", "gaussian_filter1d": "MEDIUM", "uniform_filter1d": "MEDIUM",
+                     "median_filter": "MEDIUM", "medfilt": "MEDIUM"}
+SHIFTABLE_FILTERS = {"gaussian_filter1d", "uniform_filter1d", "median_filter"}
 # scikit-learn helpers whose cv= defaults to (or accepts an integer for) plain K-fold
 CV_HELPERS = {"cross_val_score", "cross_validate", "cross_val_predict", "GridSearchCV", "RandomizedSearchCV",
               "HalvingGridSearchCV", "HalvingRandomSearchCV", "learning_curve", "validation_curve", "permutation_test_score"}
@@ -229,6 +234,15 @@ class Visitor(ast.NodeVisitor):
             s = kwarg(node, "shuffle")
             if not (isinstance(s, ast.Constant) and s.value is False):
                 self.add("BL005", node, "train_test_split shuffles by default" if s is None else "train_test_split(shuffle=True)", "HIGH" if s is None else "HIGH")
+        elif m in TWO_SIDED_FILTERS:
+            if m in SHIFTABLE_FILTERS and kwarg(node, "origin") is not None:
+                pass  # an explicit origin can make the window trailing
+            else:
+                self.add("BL015", node, "%s() is two-sided: each smoothed value also uses later observations" % m, TWO_SIDED_FILTERS[m])
+        elif m == "convolve" and isinstance(node.func, ast.Attribute) and name_of(node.func.value) in ("np", "numpy"):
+            mode = kwarg(node, "mode") or (node.args[2] if len(node.args) >= 3 else None)
+            if isinstance(mode, ast.Constant) and mode.value == "same":
+                self.add("BL015", node, "np.convolve(mode='same') centres the kernel, so each value also uses later observations", "MEDIUM")
         elif m in CV_HELPERS:
             cv = kwarg(node, "cv")
             if cv is None or (isinstance(cv, ast.Constant) and cv.value is None):

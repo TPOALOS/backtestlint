@@ -240,5 +240,37 @@ class FalsePositiveGuard(RuleCase):
         self.assertEqual(ids(CLEAN_WALK_FORWARD), [])
 
 
+class TwoSidedFilterTests(RuleCase):
+    def test_zero_phase_and_centred_smoothers(self):
+        self.assertFlags("smooth = filtfilt(b, a, prices)", "BL015")
+        self.assertFlags("smooth = signal.sosfiltfilt(sos, close)", "BL015")
+        self.assertFlags("smooth = scipy.signal.savgol_filter(close, 21, 3)", "BL015")
+        self.assertFlags("cycle, trend = sm.tsa.filters.hpfilter(gdp, 1600)", "BL015")
+        self.assertFlags("trend = lowess(y, x, frac=0.1)", "BL015")
+        self.assertFlags("s = ndimage.gaussian_filter1d(close, 3)", "BL015")
+        self.assertFlags("s = medfilt(close, 5)", "BL015")
+
+    def test_centred_convolution(self):
+        self.assertFlags("s = np.convolve(close, kernel, mode='same')", "BL015")
+        self.assertFlags("s = np.convolve(close, kernel, 'same')", "BL015")
+        self.assertClean("s = np.convolve(close, kernel, mode='full')[:len(close)]", "BL015")
+        self.assertClean("s = np.convolve(close, kernel)", "BL015")
+
+    def test_causal_filters_are_clean(self):
+        self.assertClean("smooth = lfilter(b, a, prices)", "BL015")
+        self.assertClean("smooth = signal.sosfilt(sos, close)", "BL015")
+        self.assertClean("smooth = close.ewm(span=20).mean()", "BL015")
+
+    def test_explicit_origin_can_make_ndimage_filters_trailing(self):
+        self.assertClean("s = ndimage.uniform_filter1d(close, 5, origin=2)", "BL015")
+        self.assertFlags("s = ndimage.uniform_filter1d(close, 5)", "BL015")
+
+    def test_rule_is_listed_and_explained(self):
+        from backtestlint import rules
+        r = rules.RULES["BL015"]
+        self.assertEqual(r.name, "two-sided-filter")
+        self.assertIn("lfilter", r.fix)
+
+
 if __name__ == "__main__":
     unittest.main()

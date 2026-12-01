@@ -32,7 +32,7 @@ backtestlint: 8 finding(s)
 
 [`examples/leaky_backtest.py`](examples/leaky_backtest.py) is a deliberately flawed toy script (no real strategy or data).
 
-## The 14 rules
+## The 15 rules
 
 | Rule | Severity | Flags |
 |------|----------|-------|
@@ -50,6 +50,7 @@ backtestlint: 8 finding(s)
 | `BL012` last-row-in-loop | HIGH | `iloc[-1]` / `[-1]` inside a loop over the same data |
 | `BL013` full-sample-rank | LOW | `qcut`, `rank(pct=True)` over the whole sample |
 | `BL014` overlapping-cv | MEDIUM | plain `KFold` / `GroupKFold` on ordered data, and `cross_val_score` / `GridSearchCV` with `cv=5` or no `cv` (both mean plain K-fold) |
+| `BL015` two-sided-filter | HIGH | `filtfilt`, `sosfiltfilt`, `savgol_filter`, `hpfilter`, `lowess`, centred `scipy.ndimage` filters, `np.convolve(mode="same")` |
 
 `python3 -m backtestlint rules` lists them and `python3 -m backtestlint explain BL001` explains why a rule exists and how to fix it.
 
@@ -138,7 +139,7 @@ Pin the action to a commit SHA if your organisation requires it.
 (positive and negative), check suppression, notebooks, SARIF, and include a realistic walk-forward script that must stay clean.
 
 ```bash
-python3 -m unittest -v        # 53 tests
+python3 -m unittest -v        # 60 tests
 ```
 
 ## License
