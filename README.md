@@ -98,7 +98,7 @@ and put `# backtestlint: ignore-file` on a line of its own to skip a whole file.
 # .pre-commit-config.yaml
 repos:
   - repo: https://github.com/TPOALOS/backtestlint
-    rev: v1.1.0
+    rev: d8ff09b1f1bdd956343b05f0de0b92341899074a
     hooks:
       - id: backtestlint
         args: [--min-severity, MEDIUM]
@@ -112,7 +112,7 @@ permissions:
   security-events: write          # only needed for the SARIF upload
 steps:
   - uses: actions/checkout@v4
-  - uses: TPOALOS/backtestlint@v1.1.0
+  - uses: TPOALOS/backtestlint@d8ff09b1f1bdd956343b05f0de0b92341899074a
     with:
       paths: strategies/ notebooks/
       min-severity: MEDIUM
@@ -122,8 +122,6 @@ steps:
     with:
       sarif_file: backtestlint.sarif
 ```
-
-Pin the action to a commit SHA if your organisation requires it.
 
 ## Honest limitations
 
