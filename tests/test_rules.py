@@ -240,6 +240,25 @@ class FalsePositiveGuard(RuleCase):
         self.assertEqual(ids(CLEAN_WALK_FORWARD), [])
 
 
+class BackfillAndEncodingTests(RuleCase):
+    def test_backward_reindex_and_truthy_center(self):
+        self.assertFlags("x = df.reindex(idx, method='bfill')", "BL008")
+        self.assertFlags("x = df.asfreq('D', method='backfill')", "BL008")
+        self.assertClean("x = df.reindex(idx, method='ffill')", "BL008")
+        self.assertFlags("x = close.rolling(5, center=1).mean()", "BL002")
+        self.assertClean("x = close.rolling(5, center=0).mean()", "BL002")
+
+    def test_file_with_a_byte_order_mark(self):
+        import os
+        import tempfile
+        from backtestlint import linter
+        with tempfile.TemporaryDirectory() as d:
+            p = os.path.join(d, "bom.py")
+            with open(p, "wb") as fh:
+                fh.write(b"\xef\xbb\xbfx = df.shift(-1)\n")
+            self.assertEqual([f.rule_id for f in linter.lint_file(p)], ["BL001"])
+
+
 class TwoSidedFilterTests(RuleCase):
     def test_zero_phase_and_centred_smoothers(self):
         self.assertFlags("smooth = filtfilt(b, a, prices)", "BL015")

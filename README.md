@@ -36,14 +36,14 @@ backtestlint: 8 finding(s)
 
 | Rule | Severity | Flags |
 |------|----------|-------|
-| `BL001` negative-shift | HIGH | `shift(-n)`, `np.roll(x, -n)`: values from the future |
+| `BL001` negative-shift | HIGH | `shift(-1)`, `np.roll(x, -1)`: values from the future (a variable lag such as `shift(-n)` is not flagged) |
 | `BL002` centered-window | HIGH | `rolling(..., center=True)` |
 | `BL003` future-index-in-loop | MEDIUM | `data[i + 1]` / `iloc[i + 1]` inside a bar loop |
 | `BL004` same-bar-execution | MEDIUM | a signal multiplied by returns without a shift |
 | `BL005` shuffled-split | HIGH | `train_test_split` without `shuffle=False`, `KFold(shuffle=True)`, `ShuffleSplit` |
 | `BL006` fit-before-split | MEDIUM | scaler / PCA / imputer fitted on all data in a script that later splits |
 | `BL007` full-sample-statistic | MEDIUM | `(x - x.mean()) / x.std()` with whole-sample statistics |
-| `BL008` backward-fill | HIGH | `bfill()`, `fillna(method="bfill")`, `interpolate()` |
+| `BL008` backward-fill | HIGH | `bfill()`, `fillna(method="bfill")`, `reindex(method="bfill")`, `interpolate()` |
 | `BL009` future-join | HIGH | `merge_asof(direction="forward" / "nearest")` |
 | `BL010` survivorship-dropna | MEDIUM | `dropna(axis=1)` deleting assets with gaps (often the delisted ones) |
 | `BL011` future-return | MEDIUM | `pct_change(-n)`, `diff(-n)` |
@@ -139,7 +139,7 @@ Pin the action to a commit SHA if your organisation requires it.
 (positive and negative), check suppression, notebooks, SARIF, and include a realistic walk-forward script that must stay clean.
 
 ```bash
-python3 -m unittest -v        # 60 tests
+python3 -m unittest -v
 ```
 
 ## License

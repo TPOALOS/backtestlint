@@ -204,10 +204,14 @@ class Visitor(ast.NodeVisitor):
                 self.add("BL001", node, "np.roll with a negative shift pulls values from the future", "MEDIUM")
         elif m == "rolling":
             c = kwarg(node, "center")
-            if isinstance(c, ast.Constant) and c.value is True:
+            if isinstance(c, ast.Constant) and (c.value is True or c.value == 1):
                 self.add("BL002", node, "rolling(center=True) averages rows before and after each point", "HIGH")
         elif m in ("bfill", "backfill"):
             self.add("BL008", node, "%s() fills gaps with the next known value" % m, "HIGH")
+        elif m in ("reindex", "asfreq"):
+            meth = kwarg(node, "method")
+            if isinstance(meth, ast.Constant) and meth.value in ("bfill", "backfill", "nearest"):
+                self.add("BL008", node, "%s(method=%r) fills gaps with future values" % (m, meth.value), "HIGH")
         elif m in ("fillna", "interpolate", "ffill"):
             meth = kwarg(node, "method")
             if isinstance(meth, ast.Constant) and meth.value in ("bfill", "backfill", "nearest"):
@@ -311,7 +315,7 @@ def notebook_source(text):
 
 
 def lint_file(path):
-    with open(path, encoding="utf-8", errors="replace") as fh:
+    with open(path, encoding="utf-8-sig", errors="replace") as fh:   # -sig: files saved with a BOM
         text = fh.read()
     if path.endswith(".ipynb"):
         source, cellmap = notebook_source(text)
